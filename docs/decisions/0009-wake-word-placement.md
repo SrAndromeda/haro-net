@@ -1,6 +1,6 @@
 # 0009: Wake word and AEC never on WROOM-32D
 
-- **Status:** Accepted
+- **Status:** Accepted; placement refined by 0016 (wake word on the device Orange Pi)
 - **Date:** 2026-12-03
 
 ## Context

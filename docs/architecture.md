@@ -1,34 +1,32 @@
 # Target architecture (draft)
 
 ```
-                         ┌──────────────── Mac mini M4 (24 GB) ────────────────┐
- Kitchen                 │ native:  LLM (+vision)  Whisper  embeddings          │
-  Orange Pi PC 2 ──voice─┼─▶ wake word / STT ─▶ AGENT ─▶ tools ───────────┐      │
-   + USB mic (AEC)       │                       │  ▲                     │      │
-  ESP32 + 2× MAX98357A ◀─┼── music (stereo) ◀────┼──┼── Music Assistant ◀─┤      │
-  ESP32-CAM ──snapshot───┼─▶ vision ─────────────┘  │       ▲             │      │
-                         │                          │   Navidrome         │      │
- Other rooms             │   Obsidian vault (RO) ───┤                     │      │
-  ESP32 + INMP441 + amp ─┼─▶ (Mac-side wake word)   └─ Memory vault (RW) ─┘      │
-  Orange Pi Zero 2       │ docker: Music Assistant, (Navidrome?), agent?         │
-                         └──────────────────────────────────────────────────────┘
+ ┌──────── device (box, replicable) ────────┐
+ │ INMP441 ─┐                                │          ┌──────── Mac mini ─────────┐       ┌── LLM host ──┐
+ │ MAX98357A◀┤ESP32═USB═Orange Pi            │          │ GATEWAY (Rust)            │ HTTP  │ today: Mac   │
+ │ LEDs/btn ─┘ C++       Rust:               │   LAN    │  device registry, auth    │──────▶│ (Ollama/     │
+ │                       wake word, VAD     ─┼─────────▶│  sessions, agent + tools  │       │  llama.cpp)  │
+ │                       local commands      │          │  Obsidian RO, memory RW   │       │ later:       │
+ │                       timers              │          │  STT / TTS (swappable)    │       │ external     │
+ │                       music player ───────┼─▶ Navidrome (direct or via gateway?) │       └──────────────┘
+ └───────────────────────────────────────────┘          └───────────────────────────┘
 ```
 
-## Components
-| Component | Where | Candidate |
-|---|---|---|
-| LLM | Mac, native | Qwen3 8B/14B or Qwen3-VL 8B via Ollama/MLX |
-| STT | Mac, native | whisper.cpp / mlx-whisper, large-v3-turbo, `es` hint |
-| TTS | Mac | Piper `es_ES` |
-| Wake word | Orange Pi (local) or Mac (for streamed ESP32 mics) | openWakeWord |
-| Agent | Mac | TBD (Python leaning). Tool-calling loop, sessions, memory |
-| Music | Mac (Docker) | Music Assistant standalone → squeezelite / HTTP / AirPlay players |
-| Knowledge | Mac | Obsidian vault read-only; full-text plus optional embeddings |
-| Memory | Mac | Separate Obsidian-format vault the agent writes to |
-| Vision | Mac | VL model on ESP32-CAM snapshots, on demand or on motion |
+## Layers
+| Layer | Language | Runs | Responsibility |
+|---|---|---|---|
+| ESP32 firmware | C++ (Arduino/ESP-IDF, PlatformIO) | in the box | I2S mic/speaker, buttons, LEDs. Serial link to the Pi (0014) |
+| Device runtime | Rust | Orange Pi in the box | Autonomous basics (0016), link to the gateway |
+| Gateway | Rust | Mac mini | Intelligence and knowledge; proxy to inference (0015) |
+| Inference | any (third party) | Mac now, external later | LLM (+vision), maybe STT/TTS |
+
+## Interfaces to specify
+1. ESP32 ↔ Pi: framed serial protocol (`docs/protocol/esp32-link.md`)
+2. Pi ↔ gateway: device protocol (probably WebSocket: audio up/down + JSON events)
+3. Gateway ↔ inference: OpenAI-compatible HTTP
 
 ## Principles
-- Everything local. The Mac is the only compute host.
-- Satellites stay dumb; pick each device's role by what it can actually do (see `hardware.md`).
-- Duck music on wake/push-to-talk; real AEC only where the hardware allows (Orange Pi).
-- Grow by adding tools, not by rewriting the core.
+- A device is one box and works on its own for the basics. The gateway makes it smart.
+- Devices only talk to the gateway. Where inference runs is the gateway's business.
+- Same software on every box. Only config differs.
+- Grow by adding tools at the gateway, not by changing devices.

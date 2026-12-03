@@ -1,6 +1,6 @@
 # 0007: Device roles by hardware capability
 
-- **Status:** Accepted
+- **Status:** Superseded by 0013
 - **Date:** 2026-12-03
 
 ## Decision

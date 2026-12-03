@@ -1,6 +1,6 @@
 # 0011: Three tiers: Mac brain, Orange Pi hub, ESP32 audio I/O
 
-- **Status:** Proposed
+- **Status:** Superseded by 0013
 - **Date:** 2026-12-03
 
 ## Decision (proposed)
