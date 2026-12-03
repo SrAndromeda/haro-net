@@ -8,7 +8,7 @@
  │  MAX98357A amp ◀──────┼──── audio ──────────│ router: rules → LLM tiers     │──LLM──▶│ tier 1: local    │
  │  button · LEDs  ──────┼──── events ────────▶│ agent loop + tools            │        │ tier 2: LAN/cloud│
  └───────────────────────┘                     │ TTS · music player · timers   │──TTS──▶│ Piper (local)    │
-   WROOM-32D: prototype                        │ Obsidian (RO) · memory vault  │        └──────────────────┘
+   WROOM-32D: prototype                        │ memory vault (personal: later)│        └──────────────────┘
    ESP32-S3: later (wake word + AEC on board)  └──────────┬────────────────────┘
                                                           └── Subsonic API ──▶ Navidrome (home server, external)
 ```
@@ -25,7 +25,7 @@
 1. Wake word (hub for WROOM, device for S3) or button press → the hub ducks music, the LED shows listening.
 2. VAD finds the end of the utterance → STT → transcript.
 3. Router: tier 0 rules → tier 1 local LLM (tools, may `escalate`) → tier 2 strong LLM.
-4. The hub runs the tools (music, timers, Obsidian, memory) → reply text → TTS → audio to the device.
+4. The hub runs the tools (music, timers, memory vault) → reply text → TTS → audio to the device.
 
 ## Interfaces to specify
 1. Device ↔ hub: likely WebSocket: binary PCM frames + JSON events (`docs/protocol/device.md`, to write)
@@ -35,5 +35,5 @@
 ## Principles
 - Devices are cheap, identical and thin. Only config differs (name, room).
 - The hub is location-agnostic: heavy engines are endpoints, shared state lives outside hub memory.
-- Local by default; escalate only when needed, with a privacy boundary (0019).
+- Local by default; escalate only when needed. v1: only the memory vault is exposed, to any tier (0021).
 - Grow by adding tools to the hub, not by changing devices.

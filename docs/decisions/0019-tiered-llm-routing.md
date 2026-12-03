@@ -1,6 +1,6 @@
 # 0019: Tiered command handling: rules → local LLM → strong LLM (maybe cloud)
 
-- **Status:** Proposed
+- **Status:** Accepted; privacy boundary set by 0021
 - **Date:** 2026-12-03
 - **Amends:** 0003 (fully local), 0004 (model size)
 

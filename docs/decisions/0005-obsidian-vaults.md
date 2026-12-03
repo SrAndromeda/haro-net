@@ -1,6 +1,6 @@
 # 0005: Obsidian: user vault read-only, separate memory vault
 
-- **Status:** Accepted
+- **Status:** Accepted; amended by 0021 (personal vault deferred, memory vault in v1)
 - **Date:** 2026-12-03
 
 ## Context
