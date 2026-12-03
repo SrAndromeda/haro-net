@@ -1,6 +1,6 @@
 # 0016: Device autonomy: works offline for the basics
 
-- **Status:** Proposed
+- **Status:** Superseded by 0017
 - **Date:** 2026-12-03
 - **Amends:** 0009 (wake word placement), 0006 (music playback)
 

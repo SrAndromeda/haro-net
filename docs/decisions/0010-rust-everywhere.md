@@ -1,6 +1,6 @@
 # 0010: All project code in Rust
 
-- **Status:** Accepted. ESP32 part amended by 0012 (C++)
+- **Status:** Accepted. Rust is for the hub (0018); ESP32 is C++ (0012)
 - **Date:** 2026-12-03
 
 ## Decision

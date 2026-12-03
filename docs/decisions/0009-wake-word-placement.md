@@ -1,6 +1,6 @@
 # 0009: Wake word and AEC never on WROOM-32D
 
-- **Status:** Accepted; placement refined by 0016 (wake word on the device Orange Pi)
+- **Status:** Accepted; refined by 0017 (hub for WROOM-32D, on-device for ESP32-S3)
 - **Date:** 2026-12-03
 
 ## Context

@@ -1,6 +1,6 @@
 # 0013: The device is one box: Orange Pi + cabled ESP32
 
-- **Status:** Accepted
+- **Status:** Superseded by 0017
 - **Date:** 2026-12-03
 - **Supersedes:** 0007 (device roles), 0011 (three-tier topology)
 

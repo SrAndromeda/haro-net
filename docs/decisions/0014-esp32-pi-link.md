@@ -1,6 +1,6 @@
 # 0014: ESP32 ↔ Orange Pi link: USB serial
 
-- **Status:** Proposed
+- **Status:** Superseded by 0017
 - **Date:** 2026-12-03
 
 ## Context

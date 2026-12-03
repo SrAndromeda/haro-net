@@ -1,6 +1,6 @@
 # 0003: Fully local
 
-- **Status:** Accepted
+- **Status:** Amended by 0019 (local by default; cloud LLM only on escalation)
 - **Date:** 2026-12-03
 
 ## Context

@@ -1,6 +1,6 @@
 # 0006: Music: Navidrome library, Music Assistant for playback
 
-- **Status:** Superseded by 0016 (playback on the device; Navidrome stays the library)
+- **Status:** Superseded by 0020 (Navidrome external; hub handles playback)
 - **Date:** 2026-12-03
 
 ## Context

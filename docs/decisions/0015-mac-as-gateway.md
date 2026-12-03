@@ -1,6 +1,6 @@
 # 0015: Mac is the gateway; the LLM sits behind a swappable endpoint
 
-- **Status:** Accepted
+- **Status:** Superseded by 0018
 - **Date:** 2026-12-03
 - **Amends:** 0002 (Mac as the only compute host)
 

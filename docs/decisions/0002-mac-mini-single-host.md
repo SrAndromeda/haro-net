@@ -1,6 +1,6 @@
 # 0002: Mac mini M4 is the single compute host; AI runs natively
 
-- **Status:** Amended by 0015 (Mac becomes the gateway; inference may move off it)
+- **Status:** Superseded by 0018 (hub runs anywhere; engines behind endpoints)
 - **Date:** 2026-12-03
 
 ## Context
