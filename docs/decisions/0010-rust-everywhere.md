@@ -1,6 +1,6 @@
 # 0010: All project code in Rust
 
-- **Status:** Accepted
+- **Status:** Accepted. ESP32 part amended by 0012 (C++)
 - **Date:** 2026-12-03
 
 ## Decision

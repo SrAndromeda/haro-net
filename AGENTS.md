@@ -29,12 +29,13 @@ Primary language of the user: **Spanish**. The assistant replies in the user's l
 | 0007 | Device roles per hardware capability (see hardware.md) | Accepted |
 | 0008 | Stereo = one ESP32 driving two MAX98357A (L/R) on a shared I2S bus | Proposed (untested) |
 | 0009 | Wake word/AEC never on WROOM-32D; on the Mac or an Orange Pi | Accepted (placement refined by 0011: hub) |
-| 0010 | All project code in Rust (Mac, Orange Pi, ESP32 via esp-rs) | Accepted |
+| 0010 | Rust for our code on the Mac and the Orange Pi | Accepted (ESP32 part amended by 0012) |
+| 0012 | ESP32 firmware in C++ (Arduino on ESP-IDF, PlatformIO) | Accepted |
 | 0011 | Three tiers: Mac brain / Orange Pi hub / ESP32 audio I/O | Proposed |
 
 ## Open questions
 1. **Home Assistant**: in the picture (lights, etc.) or fully standalone?
-2. ~~Language~~: decided, Rust (0010).
+2. ~~Language~~: decided. Rust on Mac + hub (0010), C++ on ESP32 (0012).
 3. **Model choice**: Qwen3 8B vs 14B vs Gemma 3 12B vs Qwen3-VL 8B (single model for chat and vision?).
    Needs the benchmark.
 4. **Inference runtime**: Ollama vs llama.cpp server vs MLX (mlx-lm). Ollama 0.40 already installed.
