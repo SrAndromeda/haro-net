@@ -14,7 +14,7 @@ Successor to [HARO](../HARO-Project) (`Voice-Home-Assistant`), frozen at tag
 `haro-v1-final`. See `docs/lineage.md` for what carries over.
 
 ## Status
-Design phase. No code yet. Start with `AGENTS.md`, then `docs/decisions/`.
+Design phase. No code yet. Start with `docs/RESUME.md`, then `AGENTS.md` and `docs/decisions/`.
 
 ## Docs
 - `AGENTS.md`: context for AI coding agents (status, conventions, open questions)

@@ -1,5 +1,7 @@
 # AGENTS.md: context for AI coding agents (haro-net)
 
+> **Picking this up after a break? Read `docs/RESUME.md` first.**
+
 Read this first, then `docs/decisions/` (newest last).
 
 ## Summary
