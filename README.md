@@ -4,7 +4,7 @@ A home assistant: cheap ESP32 voice devices in each room, connected over Wi-Fi t
 that runs on any home server (Mac mini today).
 
 - **Kitchen assistant and music player** first.
-- **Read-only access to the Obsidian vault**, plus **its own vault for memory**.
+- **Its own Obsidian-format vault for memory.** Read-only access to the personal vault comes in a later iteration.
 - **Navidrome** as the music library.
 - Grows over time: camera vision, stereo/multi-room audio, more tools.
 
