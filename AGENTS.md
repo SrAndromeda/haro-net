@@ -49,12 +49,12 @@ Superseded (kept for history): 0002, 0006, 0007, 0011, 0013, 0014, 0015, 0016.
 1. **Multiple hubs** (deferred by request): discovery, shared state, hub-to-hub.
 2. **Tier 2 provider**: OpenRouter is the candidate; user still exploring.
 3. **Escalation mechanism**: `escalate` tool on the local model (leaning) vs a separate classifier.
-5. **Device ↔ hub protocol**: to discuss **after** all other questions are settled (user request). Leaning WebSocket, PCM + JSON events.
-6. **Home Assistant**: in the picture at all?
-7. **Camera**: ESP32-CAM as a separate Wi-Fi node later?
-8. **Inference runtime** for tier 1 on the Mac: Ollama vs llama.cpp server vs mistral.rs.
-9. **Memory vault location** (design settled in 0023). Personal vault: later iteration.
-10. **Project name**: `haro-local` is a working name.
+4. **Device ↔ hub protocol**: to discuss **after** all other questions are settled (user request). Leaning WebSocket, PCM + JSON events.
+5. **Home Assistant**: in the picture at all?
+6. **Camera**: ESP32-CAM as a separate Wi-Fi node later?
+7. **Inference runtime** for tier 1 on the Mac: Ollama vs llama.cpp server vs mistral.rs.
+8. **Memory vault location** (design settled in 0023). Personal vault: later iteration.
+9. **Project name**: `haro-local` is a working name.
 
 ## Conventions
 - One decision per file: `docs/decisions/NNNN-short-title.md` (Status, Context, Decision, Consequences).
