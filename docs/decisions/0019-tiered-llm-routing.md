@@ -28,3 +28,8 @@ Each utterance goes through tiers. It stops at the first one that can handle it:
 ## To validate
 - How reliably a small local model decides to escalate vs. tries and fails (benchmark with Spanish prompts).
 - Option: a separate classifier call before the answer vs. an `escalate` tool on the local model. Leaning: the tool.
+
+## Tier 2 candidate (not decided)
+**OpenRouter**: one OpenAI-compatible endpoint giving access to many models and providers, so trying
+options is a config change. The user is still exploring. Check its data/retention settings before
+memory content (0021) is sent through it.

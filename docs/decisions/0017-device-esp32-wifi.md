@@ -18,8 +18,8 @@ middle software layer. The rooms have USB power nearby but no Ethernet.
 - The two Orange Pis become spares (possible use: running a hub, see 0018).
 
 ## What the device does without a hub
-Buttons (play/pause/volume to whatever is playing locally), finishing a timer already set,
-LED status, reconnecting. Nothing smart.
+LED status, reconnecting, and finishing a timer already set. Music is streamed by the hub (0022),
+so no hub means no music. Nothing smart.
 
 ## Consequences
 - **WROOM-32D:** no wake word or echo cancellation on the board. The mic streams continuously to the hub,

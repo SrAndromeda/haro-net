@@ -20,8 +20,9 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 - [ ] Firmware slice: WROOM streams mic to hub over Wi-Fi, plays audio sent back (reuse HARO I2S code)
 - [ ] Hub slice: accept a device, echo/loopback audio, then STT → rules → TTS
 - [ ] Benchmark local LLM (tier 1) on the Mac: Spanish tool calling + `escalate` reliability
-- [x] Privacy boundary v1 (0021)
-- [ ] Choose the tier-2 provider
+- [x] Privacy boundary v1 (0021), music path (0022), memory design (0023)
+- [ ] Choose the tier-2 provider (OpenRouter candidate)
+- [ ] Settle the remaining open questions, then write the protocol doc
 
 ## Decisions (full text in `docs/decisions/`)
 | # | Decision | Status |
@@ -38,20 +39,21 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 | 0018 | Hub = Rust server, runs anywhere; multi-hub deferred | Accepted |
 | 0019 | Tiered handling: rules → local LLM → strong LLM (maybe cloud) | Accepted |
 | 0021 | Privacy v1: memory vault open to all tiers; personal vault deferred | Accepted |
-| 0020 | Navidrome external, already deployed; hub uses Subsonic API | Accepted |
+| 0022 | Music streamed by the hub as PCM; device only plays | Accepted |
+| 0023 | Memory vault: atomic typed notes, supersede, core profile + hybrid search, consolidation | Accepted |
+| 0020 | Navidrome external, already deployed; hub uses Subsonic API | Accepted; audio path in 0022 |
 
 Superseded (kept for history): 0002, 0006, 0007, 0011, 0013, 0014, 0015, 0016.
 
 ## Open questions
 1. **Multiple hubs** (deferred by request): discovery, shared state, hub-to-hub.
-2. **Tier 2 provider**: which one? (Privacy v1 settled in 0021; personal vault rules come with its iteration.)
+2. **Tier 2 provider**: OpenRouter is the candidate; user still exploring.
 3. **Escalation mechanism**: `escalate` tool on the local model (leaning) vs a separate classifier.
-4. **Music path**: hub streams decoded audio (stereo, ducking, sync) vs device pulls MP3 from Navidrome directly.
-5. **Device ↔ hub protocol**: WebSocket, binary PCM + JSON events (leaning). Codec on Wi-Fi: raw PCM vs ADPCM/MP3.
+5. **Device ↔ hub protocol**: to discuss **after** all other questions are settled (user request). Leaning WebSocket, PCM + JSON events.
 6. **Home Assistant**: in the picture at all?
 7. **Camera**: ESP32-CAM as a separate Wi-Fi node later?
 8. **Inference runtime** for tier 1 on the Mac: Ollama vs llama.cpp server vs mistral.rs.
-9. **Memory vault**: note schema, location, retrieval (full text vs embeddings). Personal vault: later iteration.
+9. **Memory vault location** (design settled in 0023). Personal vault: later iteration.
 10. **Project name**: `haro-local` is a working name.
 
 ## Conventions

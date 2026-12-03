@@ -1,6 +1,6 @@
 # 0020: Navidrome is an external, already-deployed service
 
-- **Status:** Accepted
+- **Status:** Accepted; audio path resolved by 0022
 - **Date:** 2026-12-03
 
 ## Decision
