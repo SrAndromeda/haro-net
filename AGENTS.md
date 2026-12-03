@@ -25,20 +25,22 @@ Primary language of the user: **Spanish**. The assistant replies in the user's l
 | 0003 | Fully local: no cloud AI services | Accepted |
 | 0004 | Local model size class: 8–14B, 4-bit quantized | Proposed (pending benchmark) |
 | 0005 | Obsidian: user vault read-only, separate agent memory vault | Accepted |
-| 0006 | Music: Navidrome as library; playback via Music Assistant standalone | Proposed |
+| 0006 | Music: Navidrome as library; playback via Music Assistant standalone | Under review (0011 moves playback to the hub) |
 | 0007 | Device roles per hardware capability (see hardware.md) | Accepted |
 | 0008 | Stereo = one ESP32 driving two MAX98357A (L/R) on a shared I2S bus | Proposed (untested) |
-| 0009 | Wake word/AEC never on WROOM-32D; on the Mac or an Orange Pi | Accepted |
+| 0009 | Wake word/AEC never on WROOM-32D; on the Mac or an Orange Pi | Accepted (placement refined by 0011: hub) |
+| 0010 | All project code in Rust (Mac, Orange Pi, ESP32 via esp-rs) | Accepted |
+| 0011 | Three tiers: Mac brain / Orange Pi hub / ESP32 audio I/O | Proposed |
 
 ## Open questions
 1. **Home Assistant**: in the picture (lights, etc.) or fully standalone?
-2. **Language/runtime** for the agent: C# (HARO reuse) vs Python (ecosystem: aioesphomeapi,
-   whisper, openWakeWord, AEC). Leaning Python.
+2. ~~Language~~: decided, Rust (0010).
 3. **Model choice**: Qwen3 8B vs 14B vs Gemma 3 12B vs Qwen3-VL 8B (single model for chat and vision?).
    Needs the benchmark.
 4. **Inference runtime**: Ollama vs llama.cpp server vs MLX (mlx-lm). Ollama 0.40 already installed.
-5. **ESP32 transport**: ESPHome native API driven directly (no HA) vs custom firmware vs
-   plain HTTP/WebSocket streams. Check whether aioesphomeapi supports the voice-assistant stream outside HA.
+5. **Wire protocols**: ESP32 ↔ hub (raw PCM over TCP/UDP/WebSocket?) and hub ↔ Mac. ESPHome is out (0010).
+9. **Hub board**: Orange Pi PC 2 vs Zero 2; one hub for the house vs one per zone.
+10. **Inference in Rust**: mistral.rs / candle as libraries vs llama.cpp/Ollama over HTTP.
 6. **Kitchen mic**: USB conference mic on the Orange Pi PC 2 now; ReSpeaker Lite / ESP32-S3 later?
 7. **Obsidian retrieval**: plain full-text search vs embeddings vs both. Where is the vault (path, sync)?
 8. **Project name**: `haro-local` is a working name.
