@@ -17,6 +17,7 @@
 | Layer | Language | Runs | Responsibility |
 |---|---|---|---|
 | Device firmware | C++ (Arduino/ESP-IDF, PlatformIO) | ESP32 | Stream mic, play audio, buttons, LEDs (0017) |
+| Registry | Rust | anywhere (Mac today) | Device → hub mapping, hub status, admin panel (0029). Not in the audio path |
 | Hub | Rust | one per device (0024); Mac mini today, any server later | Everything smart (0018) |
 | Engines | third party | wherever | STT, LLM tiers, TTS, embeddings behind traits + config (0025); shared by all hubs |
 | Navidrome | — | home server | Music library, external (0020) |
@@ -30,8 +31,9 @@
 ## Interfaces to specify
 1. Device ↔ hub: one WebSocket, binary audio + JSON events (0028; spec in `docs/protocol/device.md`)
 2. Hub ↔ engines: OpenAI-compatible HTTP (LLM); STT/TTS via HTTP or in-process, behind traits
-3. Hub ↔ hub: deferred (0024)
-4. Shared state: memory vault folder at a configured path (0026)
+3. Device/hub ↔ registry: lookup + hub heartbeat over HTTP (0029)
+4. Hub ↔ hub: deferred (0024)
+5. Shared state: memory vault folder at a configured path (0026)
 
 ## Principles
 - Devices are cheap, identical and thin. Only config differs (name, room).
@@ -39,3 +41,10 @@
 - Providers are config, never design (0025).
 - Local by default; escalate only when needed. v1: only the memory vault is exposed, to any tier (0021).
 - Grow by adding tools to the hub, not by changing devices.
+
+## Registry (0029)
+```
+ device ──"where is my hub?"──▶ REGISTRY ◀──heartbeat── hubs
+   │  (cached in NVS)              │
+   └──────── WebSocket ───────▶ its hub        admin panel (web) ──▶ registry
+```

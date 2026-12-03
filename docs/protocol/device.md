@@ -8,8 +8,12 @@ implementations (C++ firmware, Rust hub) follow. Only settled parts are filled i
 - Binary messages = audio frames. Text messages = JSON events.
 - `ws://` on the LAN. WebSocket ping/pong as keepalive.
 
-## 2. Connection and discovery
-_To design._ Proposed: the device connects to the hub (stable address), found by configured URL or mDNS.
+## 2. Connection and discovery (0029)
+- The **device connects to its hub**; hubs never connect to devices.
+- Device id: from the ESP32 MAC, e.g. `haro-a1b2c3`. Name/room live in the registry.
+- Device boot: cached hub URL (NVS) → else ask the registry → cache → connect. Retry with backoff.
+- Registry lookup API: _to design_ (likely `GET /api/devices/{device_id}/hub` → `{ "url": "ws://…" }`).
+- Registry bootstrap: _open_ (configured URL vs mDNS `_haro-registry._tcp` vs both).
 
 ## 3. Handshake and device identity
 _To design._

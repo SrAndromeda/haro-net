@@ -4,7 +4,7 @@ Read this first, then `docs/decisions/` (newest last).
 
 ## Summary
 Cheap, identical **devices** (ESP32 + mic + amp in a 3D-printed box, Wi-Fi, USB power), one per
-room, connect to a **hub**, one hub per device (0024): a Rust server that runs anywhere (Mac mini today). The hub does
+room, connect to a **hub**, one hub per device (0024), found through a central **registry** that also becomes the admin panel (0029): a Rust server that runs anywhere (Mac mini today). The hub does
 everything smart: wake word/VAD for boards without it, STT/TTS, routes requests through **tiers**
 (rules → local LLM → stronger LLM, possibly cloud), runs tools (music from the external Navidrome,
 timers, its own memory vault; the personal Obsidian vault comes in a later iteration) and streams audio back.
@@ -41,18 +41,20 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 | 0021 | Privacy v1: memory vault open to all tiers; personal vault deferred | Accepted |
 | 0022 | Music streamed by the hub as PCM; device only plays | Accepted |
 | 0023 | Memory vault: atomic typed notes, supersede, core profile + hybrid search, consolidation | Accepted |
-| 0024 | One hub per device (distributed); shared state outside hubs | Proposed |
+| 0024 | One hub per device (distributed); shared state outside hubs | Proposed; discovery in 0029 |
 | 0025 | Engines provider-agnostic via traits + config (defaults: Ollama, OpenRouter) | Accepted |
 | 0026 | Memory vault path is a hub parameter; v1 on the Mac | Accepted |
 | 0027 | Deferred: Home Assistant (future tool), camera per device, personal vault | Accepted |
 | 0028 | Device ↔ hub transport: one WebSocket (binary audio, JSON events) | Accepted |
+| 0029 | Central registry maps device → hub; device caches its hub; grows into admin panel | Accepted |
 
 Superseded (kept for history): 0002, 0004, 0006, 0007, 0011, 0013, 0014, 0015, 0016.
 
 ## Open questions
-1. **Device ↔ hub protocol**: in progress in `docs/protocol/device.md`. Transport settled (0028); next: connection direction and discovery.
-2. **Hub ↔ hub**: discovery and messages for cross-room features (0024). Not needed for v1.
-3. **Concurrent memory writes** from several hubs: locking strategy (0024).
+1. **Device ↔ hub protocol**: in progress in `docs/protocol/device.md`. Transport (0028) and discovery (0029) settled; next: handshake.
+2. **Registry**: bootstrap (configured URL vs mDNS), whether it owns hub config, admin panel tech, auth (0029).
+3. **Hub ↔ hub**: discovery and messages for cross-room features (0024). Not needed for v1.
+4. **Concurrent memory writes** from several hubs: locking strategy (0024).
 
 ## Conventions
 - One decision per file: `docs/decisions/NNNN-short-title.md` (Status, Context, Decision, Consequences).

@@ -1,6 +1,6 @@
 # 0024: One hub per device (distributed)
 
-- **Status:** Proposed
+- **Status:** Proposed; discovery via central registry (0029)
 - **Date:** 2026-12-03
 - **Amends:** 0018 (multi-hub deferred)
 
