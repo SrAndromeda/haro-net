@@ -1,7 +1,7 @@
-# haro-local (working name)
+# haro-net
 
-A home assistant: cheap ESP32 voice devices in each room, connected over Wi-Fi to a Rust hub
-that runs on any home server (Mac mini today).
+A home assistant: cheap ESP32 voice devices in each room, each connected over Wi-Fi to its own Rust hub.
+Hubs run on any home server (Mac mini today).
 
 - **Kitchen assistant and music player** first.
 - **Its own Obsidian-format vault for memory.** Read-only access to the personal vault comes in a later iteration.

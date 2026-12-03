@@ -27,9 +27,10 @@ Each utterance goes through tiers. It stops at the first one that can handle it:
 
 ## To validate
 - How reliably a small local model decides to escalate vs. tries and fails (benchmark with Spanish prompts).
-- Option: a separate classifier call before the answer vs. an `escalate` tool on the local model. Leaning: the tool.
+- ~~Classifier vs tool~~: decided: the local model gets an **`escalate` tool** (reason + optional
+  summary of what it knows so far). The hub then reruns the request on tier 2 with the same tools.
 
-## Tier 2 candidate (not decided)
+## Tier 2 default (see 0025: providers are config, not design)
 **OpenRouter**: one OpenAI-compatible endpoint giving access to many models and providers, so trying
 options is a config change. The user is still exploring. Check its data/retention settings before
 memory content (0021) is sent through it.

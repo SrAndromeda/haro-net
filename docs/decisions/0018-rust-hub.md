@@ -1,6 +1,6 @@
 # 0018: The hub: Rust server, location-agnostic, devices connect to it
 
-- **Status:** Accepted (multi-hub design deferred)
+- **Status:** Accepted; multi-hub direction in 0024
 - **Date:** 2026-12-03
 - **Supersedes:** 0015 (Mac as gateway)
 

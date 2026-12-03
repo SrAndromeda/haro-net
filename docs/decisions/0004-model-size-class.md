@@ -1,6 +1,6 @@
 # 0004: Local model size class 8–14B, 4-bit
 
-- **Status:** Proposed; amended by 0019 (local tier can be smaller)
+- **Status:** Superseded by 0025 (model choice is a deployment detail)
 - **Date:** 2026-12-03
 
 ## Context

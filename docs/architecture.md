@@ -17,8 +17,8 @@
 | Layer | Language | Runs | Responsibility |
 |---|---|---|---|
 | Device firmware | C++ (Arduino/ESP-IDF, PlatformIO) | ESP32 | Stream mic, play audio, buttons, LEDs (0017) |
-| Hub | Rust | Mac mini today; any server later | Everything smart (0018) |
-| Engines | third party | wherever | STT, LLM tiers, TTS behind endpoints (0019) |
+| Hub | Rust | one per device (0024); Mac mini today, any server later | Everything smart (0018) |
+| Engines | third party | wherever | STT, LLM tiers, TTS, embeddings behind traits + config (0025); shared by all hubs |
 | Navidrome | — | home server | Music library, external (0020) |
 
 ## Request flow
@@ -30,10 +30,12 @@
 ## Interfaces to specify
 1. Device ↔ hub: likely WebSocket: binary PCM frames + JSON events (`docs/protocol/device.md`, to write)
 2. Hub ↔ engines: OpenAI-compatible HTTP (LLM); STT/TTS via HTTP or in-process, behind traits
-3. Hub ↔ hub: deferred (0018)
+3. Hub ↔ hub: deferred (0024)
+4. Shared state: memory vault folder at a configured path (0026)
 
 ## Principles
 - Devices are cheap, identical and thin. Only config differs (name, room).
-- The hub is location-agnostic: heavy engines are endpoints, shared state lives outside hub memory.
+- One hub per device; hubs are location-agnostic. Heavy engines are shared endpoints; shared state lives outside hubs.
+- Providers are config, never design (0025).
 - Local by default; escalate only when needed. v1: only the memory vault is exposed, to any tier (0021).
 - Grow by adding tools to the hub, not by changing devices.

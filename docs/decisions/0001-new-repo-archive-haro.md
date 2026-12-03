@@ -17,3 +17,6 @@ transport and possibly the language. Reshaping HARO in place would mix two desig
 ## Consequences
 - HARO stays intact and recoverable. Whether to push the tag or merge to HARO `main` is still the user's choice.
 - Never push HARO's local branch `devices/esp32-voice` (commit `8356c95` holds a Wi-Fi password).
+
+## Update 2026-12-03
+Project named **haro-net**. The repo folder was renamed from `haro-local` to `haro-net`.
