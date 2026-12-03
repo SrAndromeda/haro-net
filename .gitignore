@@ -1,0 +1,9 @@
+.DS_Store
+secrets.*
+!secrets.*.example
+.env
+.env.local
+.esphome/
+__pycache__/
+.venv/
+models/
