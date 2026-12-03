@@ -28,7 +28,7 @@
 4. The hub runs the tools (music, timers, memory vault) → reply text → TTS → audio to the device.
 
 ## Interfaces to specify
-1. Device ↔ hub: likely WebSocket: binary PCM frames + JSON events (`docs/protocol/device.md`, to write)
+1. Device ↔ hub: one WebSocket, binary audio + JSON events (0028; spec in `docs/protocol/device.md`)
 2. Hub ↔ engines: OpenAI-compatible HTTP (LLM); STT/TTS via HTTP or in-process, behind traits
 3. Hub ↔ hub: deferred (0024)
 4. Shared state: memory vault folder at a configured path (0026)

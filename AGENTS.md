@@ -22,7 +22,7 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 - [ ] Benchmark tier-1 model on Ollama: Spanish tool calling + `escalate` reliability
 - [x] Privacy boundary v1 (0021), music path (0022), memory design (0023)
 - [x] Remaining design questions settled (0024–0027); project named **haro-net**
-- [ ] Discuss and write the device ↔ hub protocol
+- [ ] Device ↔ hub protocol (`docs/protocol/device.md`): transport done (0028)
 
 ## Decisions (full text in `docs/decisions/`)
 | # | Decision | Status |
@@ -45,11 +45,12 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 | 0025 | Engines provider-agnostic via traits + config (defaults: Ollama, OpenRouter) | Accepted |
 | 0026 | Memory vault path is a hub parameter; v1 on the Mac | Accepted |
 | 0027 | Deferred: Home Assistant (future tool), camera per device, personal vault | Accepted |
+| 0028 | Device ↔ hub transport: one WebSocket (binary audio, JSON events) | Accepted |
 
 Superseded (kept for history): 0002, 0004, 0006, 0007, 0011, 0013, 0014, 0015, 0016.
 
 ## Open questions
-1. **Device ↔ hub protocol**: next to discuss. Leaning WebSocket, PCM + JSON events.
+1. **Device ↔ hub protocol**: in progress in `docs/protocol/device.md`. Transport settled (0028); next: connection direction and discovery.
 2. **Hub ↔ hub**: discovery and messages for cross-room features (0024). Not needed for v1.
 3. **Concurrent memory writes** from several hubs: locking strategy (0024).
 
