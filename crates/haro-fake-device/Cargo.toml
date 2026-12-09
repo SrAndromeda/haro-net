@@ -1,0 +1,32 @@
+[package]
+name = "haro-fake-device"
+description = "A Rust stand-in for the ESP32, to test the hub without hardware (docs/RESUME.md)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "fake_device"
+path = "src/lib.rs"
+
+[[bin]]
+name = "haro-fake-device"
+path = "src/main.rs"
+
+[dependencies]
+haro-proto.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hex.workspace = true
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time", "sync"] }
+tokio-tungstenite = "0.28"
+futures-util = "0.3"
+hmac = "0.12"
+sha2 = "0.10"
+rand = "0.9"
+hound = "3"

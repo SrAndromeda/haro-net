@@ -1,0 +1,16 @@
+# Copy to hub.toml (gitignored) and set the real PSK issued at enrollment (0030).
+# The PSK is a secret: 32 bytes, 64 hex chars.
+
+[hub]
+id = "hub-dev"
+listen = "127.0.0.1:8787"
+# Development aid: echo microphone frames back as playback (protocol §4).
+loopback = true
+# WebSocket ping interval, seconds (§6).
+ping_secs = 10
+
+[[devices]]
+id = "haro-a1b2c3"
+psk = "0000000000000000000000000000000000000000000000000000000000000000"
+name = "Cocina"
+room = "cocina"

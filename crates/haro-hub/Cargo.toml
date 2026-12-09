@@ -7,8 +7,31 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[lib]
+name = "haro_hub"
+path = "src/lib.rs"
+
+[[bin]]
+name = "haro-hub"
+path = "src/main.rs"
+
 [dependencies]
 haro-proto.workspace = true
 anyhow.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hex.workspace = true
+axum = { version = "0.8", features = ["ws"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time", "sync"] }
+futures-util = "0.3"
+hmac = "0.12"
+sha2 = "0.10"
+rand = "0.9"
+toml = "0.9"
+
+[dev-dependencies]
+haro-fake-device.workspace = true
+tokio-tungstenite = "0.28"
+futures-util = "0.3"

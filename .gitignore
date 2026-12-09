@@ -9,3 +9,6 @@ secrets.*
 __pycache__/
 .venv/
 models/
+
+# hub config with real PSKs (copy hub.example.toml)
+hub.toml

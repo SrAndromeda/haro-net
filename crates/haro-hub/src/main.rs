@@ -1,13 +1,27 @@
-//! haro-hub: the Rust server that serves one device.
+//! haro-hub: the Rust server that serves one device (0018, 0024).
 //!
-//! Skeleton. Next: accept a device WebSocket, run the handshake (protocol §3) and loop back audio.
+//! Usage: `haro-hub [config.toml]` (default `hub.toml`, override with `HARO_HUB_CONFIG`).
+//! See `hub.example.toml`.
 
-fn main() -> anyhow::Result<()> {
+use haro_hub::Hub;
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
-        .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
+                tracing_subscriber::EnvFilter::new("haro_hub=info,haro=info,warn")
+            }),
+        )
         .init();
 
-    tracing::info!(proto = haro_proto::PROTO_VERSION, "haro-hub starting");
+    let path = std::env::args()
+        .nth(1)
+        .or_else(|| std::env::var("HARO_HUB_CONFIG").ok())
+        .unwrap_or_else(|| "hub.toml".to_owned());
 
-    Ok(())
+    let hub = Hub::from_path(&path)?;
+    let listener = hub.bind(&hub.settings().listen).await?;
+    tracing::info!(config = %path, "haro-hub starting");
+    hub.serve(listener).await
 }
