@@ -7,26 +7,41 @@
 //! The C++ firmware mirrors these definitions by hand; keep the spec (`docs/protocol/device.md`) as
 //! the source of truth and change both sides together.
 
+pub mod audio;
+pub mod events;
+
+pub use audio::{AudioError, AudioFrame, AudioHeader, Flags, HEADER_LEN, MAGIC};
+pub use events::{
+    AudioConfig, AudioFormat, Auth, ButtonAction, ButtonEvent, Challenge, DeviceEvent,
+    DeviceVolume, ErrorEvent, Flush, HubEvent, HubVolume, Led, LedPattern, Mic, MicState, Play,
+    Ready, StateEvent, StreamKind, close, device_id_from_mac,
+};
+
 /// Protocol major version implemented by this crate (`proto` field, §3).
 pub const PROTO_VERSION: u32 = 1;
-
-/// Audio frame magic byte, first byte of every binary message (§4).
-pub const AUDIO_MAGIC: u8 = 0xA1;
-
-/// Length of the audio frame header in bytes (§4).
-pub const AUDIO_HEADER_LEN: usize = 12;
 
 /// Default frame duration in milliseconds (§3, §4).
 pub const FRAME_MS: u32 = 20;
 
-/// Default sample rate for both directions in v1 (§3).
+/// Sample rate for both directions in v1 (§3).
 pub const SAMPLE_RATE: u32 = 16_000;
 
-/// Largest JSON event the hub accepts, in bytes (§1).
+/// Largest JSON event either side accepts, in bytes (§1).
 pub const MAX_EVENT_BYTES: usize = 4 * 1024;
 
 /// Largest binary message: one audio frame (~652 bytes), with slack (§1).
 pub const MAX_AUDIO_BYTES: usize = 2 * 1024;
 
-// Placeholders: the handshake (§3), event (§5) and audio header (§4) codecs land next, starting
-// with the fake device -> real hub loop in docs/RESUME.md.
+/// Handshake step timeout (§3).
+pub const HANDSHAKE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
+
+#[cfg(test)]
+mod tests {
+    /// The spec's default frame (640-byte payload) fits the message limit with its header.
+    #[test]
+    fn default_frame_fits_message_limit() {
+        let payload = super::audio::frame_bytes(super::SAMPLE_RATE, 1, super::FRAME_MS);
+        assert_eq!(payload, 640);
+        assert!(super::HEADER_LEN + payload <= super::MAX_AUDIO_BYTES);
+    }
+}
