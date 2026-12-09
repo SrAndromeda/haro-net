@@ -3,6 +3,7 @@
 .pio/
 secrets.*
 !secrets.*.example
+!secrets.example.*
 .env
 .env.local
 .esphome/
