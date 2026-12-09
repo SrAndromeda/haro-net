@@ -1,5 +1,7 @@
 # haro-net
 
+[![ci](https://github.com/SrAndromeda/haro-net/actions/workflows/ci.yml/badge.svg)](https://github.com/SrAndromeda/haro-net/actions/workflows/ci.yml)
+
 A home assistant: cheap ESP32 voice devices in each room, each connected over Wi-Fi to its own Rust hub.
 Hubs run on any home server (Mac mini today).
 

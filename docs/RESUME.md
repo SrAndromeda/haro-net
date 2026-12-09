@@ -22,6 +22,7 @@ ESP32 device (C++, Wi-Fi, USB power)  ──WebSocket──▶  its own hub (Rus
 | `crates/haro-registry` | Runs: TOFU enrollment, lookup, hub heartbeat + config, admin panel |
 | `firmware/haro-device` | **Compiles** (RAM 20.5 %, flash 72.2 %): I2S in/out, handshake, frames, events |
 | Test suite | 47 Rust tests: unit, HTTP, and WebSocket end-to-end incl. registry→hub→device |
+| CI | `.github/workflows/ci.yml` green: fmt + clippy `-D warnings` + tests, plus a firmware build |
 
 Not built yet: anything smart. No STT, no TTS, no LLM, no tools, no memory vault, no Navidrome. No
 firmware NVS persistence (PSK and hub URL are compiled in via `secrets.h`; re-enrollment means
@@ -51,7 +52,8 @@ cargo run -p haro-hub -- hub.toml
 
 Secrets: `secrets.*`, `hub.toml`, `registry.toml`, `registry.json`,
 `firmware/haro-device/include/secrets.h` are all gitignored. `registry.json` contains every device
-PSK: back it up.
+PSK: back it up. Careful with `.gitignore`: `secrets.*` also matched `secrets.example.h` once and CI
+caught it; the negation `!secrets.example.*` keeps the template tracked.
 
 ## Pick up exactly here
 
