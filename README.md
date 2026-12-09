@@ -41,3 +41,8 @@ pio run -d firmware/haro-device    # firmware (once it exists)
 - `docs/protocol/device.md`: the device ↔ hub spec both implementations follow
 - `docs/RESUME.md`: where to pick up after a break
 - `docs/lineage.md`: what comes from HARO and what doesn't
+
+## License
+Dual licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option —
+the usual Rust convention. In plain terms: anyone may use, change and sell this code, must keep the
+copyright notice, and gets no warranty. Apache-2.0 additionally grants an explicit patent license.
