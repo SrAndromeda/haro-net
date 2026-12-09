@@ -14,11 +14,30 @@ Successor to [HARO](../HARO-Project) (`Voice-Home-Assistant`), frozen at tag
 `haro-v1-final`. See `docs/lineage.md` for what carries over.
 
 ## Status
-Design phase. No code yet. Start with `docs/RESUME.md`, then `AGENTS.md` and `docs/decisions/`.
+Design closed for v1 (protocol spec in `docs/protocol/device.md`). Cargo workspace compiles; the first
+slice is the fake device → real hub loop. Start with `docs/RESUME.md`, then `AGENTS.md` and
+`docs/decisions/`.
+
+## Layout (0032)
+```
+crates/haro-proto/      protocol types (audio header + JSON events)
+crates/haro-hub/        hub: one per device
+crates/haro-registry/   registry: device → hub mapping, hub config, admin panel
+firmware/haro-device/   PlatformIO project for the ESP32
+docs/                   decisions, protocol, architecture, resume
+```
+
+```sh
+cargo build --workspace            # hub + registry + proto
+cargo test --workspace
+pio run -d firmware/haro-device    # firmware (once it exists)
+```
 
 ## Docs
 - `AGENTS.md`: context for AI coding agents (status, conventions, open questions)
 - `docs/hardware.md`: hardware inventory and what each board can do
 - `docs/architecture.md`: target layout (devices → hub → engines)
 - `docs/decisions/`: one file per design decision (ADR style)
+- `docs/protocol/device.md`: the device ↔ hub spec both implementations follow
+- `docs/RESUME.md`: where to pick up after a break
 - `docs/lineage.md`: what comes from HARO and what doesn't

@@ -1,0 +1,12 @@
+[package]
+name = "haro-proto"
+description = "Device ↔ hub protocol types shared by the hub and the registry (docs/protocol/device.md)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true

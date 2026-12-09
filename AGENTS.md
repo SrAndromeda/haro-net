@@ -19,6 +19,9 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 - [x] Hardware inventory (`docs/hardware.md`)
 - [x] Architecture: ESP32-only devices (0017) + Rust hub (0018)
 - [x] Write `docs/protocol/device.md` (device ↔ hub): transport, handshake, audio, events, failure
+- [x] Repo created on GitHub (`SrAndromeda/haro-net`), cargo workspace + three crates (0032)
+- [ ] `haro-proto`: audio header codec + handshake/event types with tests
+- [ ] Fake device (Rust) → real hub: handshake + WAV loopback
 - [ ] Registry slice: enrollment, device → hub lookup, hub heartbeat, admin panel
 - [ ] Firmware slice: WROOM streams mic to hub over Wi-Fi, plays audio sent back (reuse HARO I2S code)
 - [ ] Hub slice: accept a device, echo/loopback audio, then STT → rules → TTS
@@ -52,6 +55,7 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 | 0029 | Central registry maps device → hub; device caches its hub; grows into admin panel | Accepted |
 | 0030 | Registry bootstrap = saved URL; registry owns hub config; axum + htmx panel; admin/hub keys | Accepted |
 | 0031 | Device ↔ hub auth: per-device PSK + HMAC challenge now, pinned-TLS `wss` later; no key pairs | Accepted |
+| 0032 | One repo: cargo workspace (`haro-proto`, `haro-hub`, `haro-registry`) + `firmware/` | Accepted |
 
 Superseded (kept for history): 0002, 0004, 0006, 0007, 0011, 0013, 0014, 0015, 0016.
 
