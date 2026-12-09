@@ -51,6 +51,10 @@ pub struct HubSettings {
     /// WebSocket keepalive interval (§6).
     #[serde(default = "default_ping_secs")]
     pub ping_secs: u64,
+    /// If set, microphone audio from each session is written here as `{device}-{session}.wav`
+    /// (16 kHz mono PCM16). The first step towards STT, and the only way to hear a real device.
+    #[serde(default)]
+    pub record_dir: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

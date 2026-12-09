@@ -31,9 +31,11 @@ sha2 = "0.10"
 rand = "0.9"
 toml = "0.9"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+hound = "3"
 
 [dev-dependencies]
 haro-fake-device.workspace = true
 haro-registry.workspace = true
+hound = "3"
 tokio-tungstenite = "0.28"
 futures-util = "0.3"

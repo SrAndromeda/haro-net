@@ -2,6 +2,7 @@
 
 pub mod config;
 pub mod heartbeat;
+pub mod record;
 pub mod session;
 
 use std::collections::HashMap;

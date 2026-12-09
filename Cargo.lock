@@ -360,6 +360,7 @@ dependencies = [
  "haro-registry",
  "hex",
  "hmac",
+ "hound",
  "rand 0.9.5",
  "reqwest",
  "serde",

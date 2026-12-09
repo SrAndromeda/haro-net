@@ -17,11 +17,11 @@ ESP32 device (C++, Wi-Fi, USB power)  ──WebSocket──▶  its own hub (Rus
 |---|---|
 | `docs/` | Design closed: 0001–0033, protocol spec complete (§1–§8) |
 | `crates/haro-proto` | Done: §4 audio codec, §3/§5 serde types, spec-exact tests |
-| `crates/haro-hub` | Runs: WS server, PSK handshake, loopback, keepalive, `/healthz`, registry heartbeat |
+| `crates/haro-hub` | Runs: WS server, PSK handshake, loopback, keepalive, `/healthz`, registry heartbeat, mic→WAV recording |
 | `crates/haro-fake-device` | Runs: tone/WAV/silence, records playback for assertions |
 | `crates/haro-registry` | Runs: TOFU enrollment, lookup, hub heartbeat + config, admin panel |
 | `firmware/haro-device` | **Compiles** (RAM 20.5 %, flash 72.2 %): I2S in/out, handshake, frames, events |
-| Test suite | 46 Rust tests: unit, HTTP, and WebSocket end-to-end incl. registry→hub→device |
+| Test suite | 47 Rust tests: unit, HTTP, and WebSocket end-to-end incl. registry→hub→device |
 
 Not built yet: anything smart. No STT, no TTS, no LLM, no tools, no memory vault, no Navidrome. No
 firmware NVS persistence (PSK and hub URL are compiled in via `secrets.h`; re-enrollment means
@@ -59,8 +59,9 @@ PSK: back it up.
    `secrets.h`, run the hub with `loopback = true`, and listen. This is the only unverified part.
    Expect to tune: I2S clocking (mic 32-bit slots), LED/button pins, and whether the 500 ms playback
    buffer is enough. `scripts/dev-loopback.sh` shows the expected handshake in the logs.
-2. **STT**: hub records mic frames to a WAV, then Whisper. Keep the audio path as the only writer of
-   playback frames, so pacing stays honest.
+2. **STT**: the hub already records each session to `{device}-{session}.wav` (`record_dir` in
+   `hub.toml`). Point Whisper at that file; later, stream frames into it. Keep the audio path as the
+   only writer of playback frames, so pacing stays honest.
 3. **Wake word / VAD** on the hub (the WROOM has neither, 0009), then rules → tier-1 LLM → `escalate`.
 4. **Firmware NVS + enrollment**: store PSK and hub URL after calling `POST /api/v1/enroll`, instead
    of compiling `secrets.h`. The registry endpoint is ready; the firmware is not.

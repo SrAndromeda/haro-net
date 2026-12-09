@@ -8,6 +8,9 @@ listen = "127.0.0.1:8787"
 loopback = true
 # WebSocket ping interval, seconds (§6).
 ping_secs = 10
+# Optional: write each session's microphone audio as {device}-{session}.wav (16 kHz mono PCM16).
+# The bridge to STT, and how to hear a real device before STT exists.
+# record_dir = "recordings"
 
 # Optional: let the registry own the device list (0030). Comment this block out to use [[devices]].
 # [registry]

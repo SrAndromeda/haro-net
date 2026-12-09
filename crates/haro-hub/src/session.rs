@@ -17,6 +17,7 @@ use hmac::{Hmac, Mac};
 use sha2::Sha256;
 
 use crate::Hub;
+use crate::record::Recorder;
 
 type Sink = SplitSink<WebSocket, Message>;
 type Source = SplitStream<WebSocket>;
@@ -124,7 +125,37 @@ pub async fn run(hub: Hub, socket: WebSocket, peer: SocketAddr) -> anyhow::Resul
     })
     .await;
 
-    let result = pump(&hub, &mut tx, &mut rx, &device.id, &session, &down).await;
+    let mut recorder = match hub.settings().record_dir.as_deref() {
+        Some(dir) => match Recorder::create(dir, &device.id, &session, up.sample_rate) {
+            Ok(recorder) => {
+                tracing::info!(path = %recorder.path().display(), "recording microphone");
+                Some(recorder)
+            }
+            Err(err) => {
+                tracing::warn!(error = %err, "cannot record this session");
+                None
+            }
+        },
+        None => None,
+    };
+
+    let result = pump(
+        &hub,
+        &mut tx,
+        &mut rx,
+        &device.id,
+        &session,
+        &down,
+        &mut recorder,
+    )
+    .await;
+
+    if let Some(recorder) = recorder {
+        match recorder.finish() {
+            Ok((path, frames)) => tracing::info!(path = %path.display(), frames, "recording saved"),
+            Err(err) => tracing::warn!(error = %err, "cannot finish recording"),
+        }
+    }
 
     hub.detach_session(&device.id).await;
     tracing::info!(device_id = %device.id, session = %session, "session closed");
@@ -139,6 +170,7 @@ async fn pump(
     device_id: &str,
     session: &str,
     down: &AudioFormat,
+    recorder: &mut Option<Recorder>,
 ) -> anyhow::Result<()> {
     let mut ping = tokio::time::interval(Duration::from_secs(hub.settings().ping_secs.max(1)));
     ping.tick().await; // the first tick is immediate
@@ -163,7 +195,9 @@ async fn pump(
                 match message {
                     Message::Binary(bytes) => {
                         hub.count_frames(device_id, true).await;
-                        if let Err(err) = on_audio(hub, tx, &mut stream, &bytes, device_id, down).await {
+                        if let Err(err) =
+                            on_audio(hub, tx, &mut stream, &bytes, device_id, down, recorder).await
+                        {
                             tracing::debug!(device_id = %device_id, error = %err, "bad audio frame");
                         }
                     }
@@ -198,8 +232,20 @@ async fn on_audio(
     bytes: &[u8],
     device_id: &str,
     down: &AudioFormat,
+    recorder: &mut Option<Recorder>,
 ) -> anyhow::Result<()> {
     let frame = AudioFrame::decode(bytes)?;
+
+    let mut recording_failed = false;
+    if let Some(active) = recorder.as_mut() {
+        if let Err(err) = active.write_pcm(frame.payload) {
+            tracing::warn!(error = %err, "recording failed, stopping it");
+            recording_failed = true;
+        }
+    }
+    if recording_failed {
+        *recorder = None;
+    }
 
     if !hub.settings().loopback {
         return Ok(());

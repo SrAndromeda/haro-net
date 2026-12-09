@@ -17,6 +17,7 @@ fn config() -> Config {
             listen: "127.0.0.1:0".to_owned(),
             loopback: true,
             ping_secs: 10,
+            record_dir: None,
         },
         devices: vec![DeviceConfig {
             id: DEVICE_ID.to_owned(),
@@ -30,7 +31,10 @@ fn config() -> Config {
 }
 
 async fn start() -> (Hub, String) {
-    let hub = Hub::new(config()).expect("valid config");
+    start_with(Hub::new(config()).expect("valid config")).await
+}
+
+async fn start_with(hub: Hub) -> (Hub, String) {
     let listener = hub.bind("127.0.0.1:0").await.expect("bind");
     let addr = listener.local_addr().expect("addr");
     let serving = hub.clone();
@@ -46,6 +50,62 @@ fn options(url: &str) -> fake_device::Options {
     let mut options = fake_device::Options::new(url, DEVICE_ID, &PSK);
     options.seconds = 0.6;
     options
+}
+
+#[tokio::test]
+async fn microphone_audio_is_recorded_to_wav() {
+    let dir = std::env::temp_dir().join(format!(
+        "haro-hub-record-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    ));
+    std::fs::create_dir_all(&dir).expect("dir");
+    let mut hub_config = config();
+    hub_config.hub.record_dir = Some(dir.display().to_string());
+
+    let (_hub, url) = start_with(Hub::new(hub_config).expect("hub")).await;
+    let report = fake_device::run(options(&url)).await.expect("session");
+    assert!(report.frames_sent > 10);
+
+    let wav = std::fs::read_dir(&dir)
+        .expect("dir")
+        .filter_map(Result::ok)
+        .find(|entry| entry.path().extension().is_some_and(|ext| ext == "wav"))
+        .expect("a wav file")
+        .path();
+    assert!(
+        wav.file_name()
+            .unwrap()
+            .to_string_lossy()
+            .starts_with(DEVICE_ID),
+        "named after the device: {wav:?}"
+    );
+
+    // The hub finalises the file when the session ends; poll instead of racing it.
+    let mut samples = 0u64;
+    for _ in 0..30 {
+        if let Ok(reader) = hound::WavReader::open(&wav) {
+            let spec = reader.spec();
+            assert_eq!(spec.channels, 1);
+            assert_eq!(spec.sample_rate, 16_000);
+            assert_eq!(spec.bits_per_sample, 16);
+            samples = reader.len() as u64;
+            if samples > 0 {
+                break;
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    let expected = report.frames_sent * 320;
+    assert!(
+        samples <= expected && samples + 320 * 4 >= expected,
+        "recorded {samples} samples, sent {expected}"
+    );
+
+    std::fs::remove_dir_all(&dir).ok();
 }
 
 #[tokio::test]

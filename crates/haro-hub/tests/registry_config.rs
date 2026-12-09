@@ -60,6 +60,7 @@ async fn hub_learns_its_devices_from_the_registry() {
             listen: "127.0.0.1:0".to_owned(),
             loopback: true,
             ping_secs: 10,
+            record_dir: None,
         },
         devices: Vec::new(),
         registry: Some(RegistryLink {
@@ -141,6 +142,7 @@ async fn a_device_the_registry_dropped_is_refused() {
             listen: "127.0.0.1:0".to_owned(),
             loopback: true,
             ping_secs: 10,
+            record_dir: None,
         },
         devices: Vec::new(),
         registry: Some(RegistryLink {
