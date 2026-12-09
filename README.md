@@ -14,8 +14,10 @@ Successor to [HARO](../HARO-Project) (`Voice-Home-Assistant`), frozen at tag
 `haro-v1-final`. See `docs/lineage.md` for what carries over.
 
 ## Status
-Design closed for v1 (protocol spec in `docs/protocol/device.md`). Cargo workspace compiles; the first
-slice is the fake device → real hub loop. Start with `docs/RESUME.md`, then `AGENTS.md` and
+First slice works without hardware: a hub accepts a device over WebSocket, authenticates it with a
+PSK, and loops audio back; a Rust fake device stands in for the ESP32. The firmware compiles
+(RAM 20.5 %, flash 72.2 % of the app partition) but has not run on a board yet. Nothing smart is
+built: no STT, TTS, LLM, tools or memory vault. Start with `docs/RESUME.md`, then `AGENTS.md` and
 `docs/decisions/`.
 
 ## Layout (0032)
@@ -28,10 +30,16 @@ docs/                   decisions, protocol, architecture, resume
 ```
 
 ```sh
-cargo build --workspace            # hub + registry + proto
-cargo test --workspace
-pio run -d firmware/haro-device    # firmware (once it exists)
+cargo test --workspace           # 44 tests, including real WebSocket sessions
+scripts/dev-loopback.sh          # hub + fake device, one command, audio comes back
+
+cargo run -p haro-hub      -- hub.toml        # needs crates/haro-hub/hub.example.toml copied
+cargo run -p haro-registry -- registry.toml   # panel at http://127.0.0.1:8790/admin
+pio run -d firmware/haro-device               # needs include/secrets.h (see .example)
 ```
+
+Configs and secrets (`hub.toml`, `registry.toml`, `registry.json`, `secrets.h`) are gitignored; every
+`*.example.*` file is the template. `registry.json` holds every device PSK: back it up.
 
 ## Docs
 - `AGENTS.md`: context for AI coding agents (status, conventions, open questions)

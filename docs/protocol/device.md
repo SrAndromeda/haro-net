@@ -187,3 +187,14 @@ would need a real clock) is deferred to 0031 v2.
   a `format` byte if it ever becomes per-frame.
 - Device-initiated actions other than the events above (no file transfer, no OTA in this protocol).
 - Hub ↔ hub messaging (0024) and hub ↔ registry details, except the two device-facing calls in §2.
+
+## 8. Reference implementations
+| Side | Code | Test |
+|---|---|---|
+| Device (real) | `firmware/haro-device` (C++, PlatformIO) | compiles; no hardware run yet |
+| Device (fake) | `crates/haro-fake-device` (Rust) | used by the hub's integration tests |
+| Hub | `crates/haro-hub` (Rust, axum) | `cargo test -p haro-hub` (real sockets, §3–§5) |
+| Types | `crates/haro-proto` (Rust) | deserialises the JSON examples in this file verbatim |
+
+`scripts/dev-loopback.sh` runs a hub with `loopback = true` (a development mode, not a feature) and a
+fake device, so the whole handshake, frame layout and event path can be watched without a board.

@@ -8,15 +8,17 @@
 
 namespace haro {
 
-// Change here if the wiring changes. The amp shares nothing with the mic.
-constexpr int kMicSck = 14;
-constexpr int kMicWs = 15;
-constexpr int kMicSd = 32;
+// Wiring from HARO's working setup (docs/hardware.md): mic and amp on separate I2S buses.
+// GPIO12 is a strapping pin (flash voltage); it works, but remember it if a board misbehaves.
+constexpr int kMicSck = 26;
+constexpr int kMicWs = 25;
+constexpr int kMicSd = 33;
 
-constexpr int kSpkSck = 26;
-constexpr int kSpkWs = 25;
-constexpr int kSpkDin = 22;
+constexpr int kSpkSck = 27;
+constexpr int kSpkWs = 14;
+constexpr int kSpkDin = 12;
 
+// Choices, not HARO constants: the on-board LED and a button on a free pin (BOOT/GPIO0 is awkward).
 constexpr int kLedPin = 2;
 constexpr int kButtonPin = 4;
 

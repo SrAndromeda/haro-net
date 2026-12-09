@@ -21,10 +21,13 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 - [x] Write `docs/protocol/device.md` (device ↔ hub): transport, handshake, audio, events, failure
 - [x] Repo created on GitHub (`SrAndromeda/haro-net`), cargo workspace + three crates (0032)
 - [x] `haro-proto`: audio frame codec + handshake/event types, 22 tests (protocol §3–§5)
-- [ ] Fake device (Rust) → real hub: handshake + WAV loopback
+- [x] Fake device (Rust) → real hub: handshake + tone/WAV loopback (6 socket tests)
 - [x] Registry slice: enrollment, device → hub lookup, hub heartbeat, admin panel (0033)
-- [ ] Firmware slice: WROOM streams mic to hub over Wi-Fi, plays audio sent back (reuse HARO I2S code)
-- [ ] Hub slice: accept a device, echo/loopback audio, then STT → rules → TTS
+- [x] Hub slice: accept a device, authenticate it, loop audio back (`scripts/dev-loopback.sh`)
+- [x] Firmware written and compiling (RAM 20.5 %, flash 72.2 %); **not yet run on hardware**
+- [ ] Firmware bring-up on the WROOM: I2S tuning, LED/button pins, real latency
+- [ ] Hub → registry heartbeat client (endpoint exists, nothing calls it periodically)
+- [ ] STT → rules → tier-1 LLM → TTS; wake word/VAD on the hub
 - [ ] Benchmark tier-1 model on Ollama: Spanish tool calling + `escalate` reliability
 - [x] Privacy boundary v1 (0021), music path (0022), memory design (0023)
 - [x] Remaining design questions settled (0024–0027, 0030); project named **haro-net**
@@ -61,8 +64,8 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 Superseded (kept for history): 0002, 0004, 0006, 0007, 0011, 0013, 0014, 0015, 0016.
 
 ## Open questions
-1. **First slice scope**: loopback (mic → hub → same device) with a fake hub first, or firmware and hub
-   in parallel? Order agreed in `docs/RESUME.md`.
+1. **Firmware bring-up**: how much of the I2S clocking/pins survives contact with the real boards
+   (`docs/hardware.md` pins are HARO's; LED and button are ours). Next step per `docs/RESUME.md`.
 2. **Registry storage**: SQLite vs an atomically rewritten JSON file (0030 leaves it to implementation).
 3. **Hub ↔ hub**: discovery and messages for cross-room features (0024). Not needed for v1.
 4. **Concurrent memory writes** from several hubs: locking strategy (0024).

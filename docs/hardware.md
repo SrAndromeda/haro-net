@@ -37,6 +37,18 @@ Speaker MAX98357A  BCLK=GPIO27 LRC=GPIO14 DIN=GPIO12
 Mic and amp on separate I2S buses. GPIO12 is a strapping pin (flash voltage); it worked, but keep it in mind if boot problems appear.
 Source: `HARO-Project/devices/esp32-voice/esphome/haro-voice.yaml` at tag `haro-v1-final`.
 
+## Firmware footprint (measured 2026-12-09)
+PlatformIO `esp32dev`, Arduino core 2.0.17, WebSockets 2.7.3, ArduinoJson 7.4.3, I2S + Wi-Fi +
+mbedtls HMAC:
+
+| | Used | Total | % |
+|---|---|---|---|
+| RAM (static + heap in use at boot) | 67,324 B | 327,680 B | 20.5 % |
+| Flash (app partition) | 946,149 B | 1,310,720 B | 72.2 % |
+
+No PSRAM needed at this point. OTA would need a custom partition table (two app slots) or a bigger
+flash budget; TLS (`wss`, 0031 v2) is the next thing that will push RAM, not the key exchange.
+
 ## Wishlist (not owned)
 - **ESP32-S3 with PSRAM** (≈ €8–10) for production devices: on-board wake word + echo cancellation via ESP-SR (0017).
   ESP-SR speech *commands* are English/Chinese only, so Spanish commands stay on the hub.
