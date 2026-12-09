@@ -23,5 +23,7 @@ async fn main() -> anyhow::Result<()> {
     let hub = Hub::from_path(&path)?;
     let listener = hub.bind(&hub.settings().listen).await?;
     tracing::info!(config = %path, "haro-hub starting");
+    // When a registry is configured, it owns the device list (0030). Failure to reach it is not fatal.
+    let _heartbeat = haro_hub::heartbeat::spawn(hub.clone());
     hub.serve(listener).await
 }

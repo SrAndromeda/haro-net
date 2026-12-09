@@ -70,6 +70,13 @@ GET  /admin/...                      panel (session cookie)
 ```
 No secrets are ever returned by `GET .../hub`; the PSK is only ever delivered once, at enrollment.
 
+## Implementation (2026-12-09)
+`crates/haro-registry` serves the APIs and the panel; `crates/haro-hub/src/heartbeat.rs` posts the
+heartbeat every `heartbeat_secs`, and applies the returned config when `config_version` advances
+(devices appear/disappear without a restart). A test (`crates/haro-hub/tests/registry_config.rs`)
+runs registry → hub → device end to end: the hub starts with no devices and only becomes able to
+authenticate the device after the first heartbeat.
+
 ## Alternatives rejected
 | Option | Why not |
 |---|---|

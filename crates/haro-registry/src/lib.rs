@@ -74,12 +74,9 @@ impl Registry {
 
     pub async fn serve(self, listener: TcpListener) -> anyhow::Result<()> {
         let addr = listener.local_addr()?;
-        tracing::info!(
-            %addr,
-            hubs = self.inner.config.hubs.len(),
-            data = %self.inner.config.data,
-            "haro-registry listening"
-        );
+        let hubs = self.inner.config.hubs.len();
+        let data = self.inner.config.data.clone();
+        tracing::info!(%addr, hubs, %data, "haro-registry listening");
         axum::serve(listener, self.router()).await?;
         Ok(())
     }
@@ -90,5 +87,10 @@ impl Registry {
 
     pub async fn snapshot(&self) -> State {
         self.inner.store.lock().await.state().clone()
+    }
+
+    /// Delete a device, which revokes its PSK (0030). Also what the panel does.
+    pub async fn delete_device(&self, device_id: &str) -> anyhow::Result<store::Outcome> {
+        self.inner.store.lock().await.delete_device(device_id)
     }
 }

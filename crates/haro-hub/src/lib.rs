@@ -1,11 +1,13 @@
 //! The hub: one per device (0018, 0024). Serves its device over one WebSocket (protocol §1).
 
 pub mod config;
+pub mod heartbeat;
 pub mod session;
 
 use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
 use axum::Router;
@@ -15,9 +17,9 @@ use axum::response::Json;
 use axum::routing::get;
 use serde_json::json;
 use tokio::net::TcpListener;
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, RwLock};
 
-pub use config::{Config, DeviceConfig, HubSettings};
+pub use config::{Config, DeviceConfig, HubSettings, RegistryLink};
 
 /// What the hub knows about a connected device (for status and the registry heartbeat).
 #[derive(Debug, Clone)]
@@ -37,7 +39,10 @@ pub struct Hub {
 
 struct HubInner {
     settings: HubSettings,
-    devices: HashMap<String, DeviceConfig>,
+    registry: Option<RegistryLink>,
+    /// Swappable: the registry is the source of truth when configured (0030 §2).
+    devices: RwLock<HashMap<String, DeviceConfig>>,
+    config_version: AtomicU64,
     sessions: Mutex<HashMap<String, SessionInfo>>,
 }
 
@@ -45,10 +50,13 @@ impl Hub {
     pub fn new(config: Config) -> anyhow::Result<Self> {
         config.validate()?;
         let devices = config.device_map();
+        let registry = config.registry.clone();
         Ok(Self {
             inner: Arc::new(HubInner {
                 settings: config.hub,
-                devices,
+                registry,
+                devices: RwLock::new(devices),
+                config_version: AtomicU64::new(0),
                 sessions: Mutex::new(HashMap::new()),
             }),
         })
@@ -62,8 +70,58 @@ impl Hub {
         &self.inner.settings
     }
 
-    pub fn device(&self, device_id: &str) -> Option<&DeviceConfig> {
-        self.inner.devices.get(device_id)
+    pub fn registry(&self) -> Option<&RegistryLink> {
+        self.inner.registry.as_ref()
+    }
+
+    pub async fn device(&self, device_id: &str) -> Option<DeviceConfig> {
+        self.inner.devices.read().await.get(device_id).cloned()
+    }
+
+    pub async fn device_ids(&self) -> Vec<String> {
+        let devices = self.inner.devices.read().await;
+        let mut ids: Vec<String> = devices.keys().cloned().collect();
+        ids.sort();
+        ids
+    }
+
+    pub fn config_version(&self) -> u64 {
+        self.inner.config_version.load(Ordering::Relaxed)
+    }
+
+    /// Apply config pushed by the registry. Returns true when something changed.
+    pub async fn apply_config(&self, version: u64, devices: Vec<DeviceConfig>) -> bool {
+        if version <= self.config_version() {
+            return false;
+        }
+        let next: HashMap<String, DeviceConfig> =
+            devices.into_iter().map(|d| (d.id.clone(), d)).collect();
+        let mut current = self.inner.devices.write().await;
+        let added: Vec<String> = next
+            .keys()
+            .filter(|id| !current.contains_key(*id))
+            .cloned()
+            .collect();
+        let removed: Vec<String> = current
+            .keys()
+            .filter(|id| !next.contains_key(*id))
+            .cloned()
+            .collect();
+        let changed = !added.is_empty() || !removed.is_empty() || next.len() != current.len();
+        *current = next;
+        self.inner.config_version.store(version, Ordering::Relaxed);
+        if changed {
+            tracing::info!(
+                config_version = version,
+                devices = current.len(),
+                added = ?added,
+                removed = ?removed,
+                "hub config applied from registry"
+            );
+        } else {
+            tracing::debug!(config_version = version, "hub config unchanged");
+        }
+        changed
     }
 
     pub async fn sessions(&self) -> Vec<SessionInfo> {
@@ -103,13 +161,11 @@ impl Hub {
     /// Serve until the listener fails. `bind` uses port 0 in tests.
     pub async fn serve(self, listener: TcpListener) -> anyhow::Result<()> {
         let addr = listener.local_addr()?;
-        tracing::info!(
-            hub_id = %self.inner.settings.id,
-            %addr,
-            devices = self.inner.devices.len(),
-            loopback = self.inner.settings.loopback,
-            "haro-hub listening"
-        );
+        let devices = self.inner.devices.read().await.len();
+        let registry = self.inner.registry.is_some();
+        let loopback = self.inner.settings.loopback;
+        let hub_id = self.inner.settings.id.clone();
+        tracing::info!(%hub_id, %addr, devices, loopback, registry, "haro-hub listening");
         axum::serve(
             listener,
             self.router()

@@ -62,7 +62,7 @@ pub async fn run(hub: Hub, socket: WebSocket, peer: SocketAddr) -> anyhow::Resul
     if auth.proto != PROTO {
         return fail(&mut tx, "unsupported_proto", close::UNSUPPORTED_PROTO).await;
     }
-    let Some(device) = hub.device(&auth.device_id).cloned() else {
+    let Some(device) = hub.device(&auth.device_id).await else {
         tracing::info!(%peer, device_id = %auth.device_id, "unknown device");
         return fail(&mut tx, "unknown_device", close::UNKNOWN_DEVICE).await;
     };

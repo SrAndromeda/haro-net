@@ -13,12 +13,30 @@ fn default_ping_secs() -> u64 {
     10
 }
 
+fn default_heartbeat_secs() -> u64 {
+    15
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct Config {
     pub hub: HubSettings,
-    /// Devices this hub serves. The PSK is the one issued at enrollment (0030, 0031).
+    /// Devices this hub serves. Enrolled at the registry (0030) or, without a registry, written here.
     #[serde(default)]
     pub devices: Vec<DeviceConfig>,
+    /// When present, the registry is the source of truth and pushes the device list (0030 §2).
+    #[serde(default)]
+    pub registry: Option<RegistryLink>,
+}
+
+/// The hub → registry link: heartbeat + config fetch (0030 §2, §4).
+#[derive(Debug, Clone, Deserialize)]
+pub struct RegistryLink {
+    /// e.g. `http://192.168.1.10:8790`.
+    pub url: String,
+    /// Per-hub key issued by the registry.
+    pub key: String,
+    #[serde(default = "default_heartbeat_secs")]
+    pub heartbeat_secs: u64,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -45,6 +63,9 @@ pub struct DeviceConfig {
     pub name: String,
     #[serde(default)]
     pub room: String,
+    /// Enrolled but not yet named in the panel; harmless here.
+    #[serde(default)]
+    pub pending: bool,
 }
 
 impl DeviceConfig {

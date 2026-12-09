@@ -9,6 +9,13 @@ loopback = true
 # WebSocket ping interval, seconds (§6).
 ping_secs = 10
 
+# Optional: let the registry own the device list (0030). Comment this block out to use [[devices]].
+# [registry]
+# url = "http://127.0.0.1:8790"
+# key = "CHANGE-ME-hub-key"
+# heartbeat_secs = 15
+
+# Devices used only when there is no [registry] block.
 [[devices]]
 id = "haro-a1b2c3"
 psk = "0000000000000000000000000000000000000000000000000000000000000000"

@@ -26,7 +26,7 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 - [x] Hub slice: accept a device, authenticate it, loop audio back (`scripts/dev-loopback.sh`)
 - [x] Firmware written and compiling (RAM 20.5 %, flash 72.2 %); **not yet run on hardware**
 - [ ] Firmware bring-up on the WROOM: I2S tuning, LED/button pins, real latency
-- [ ] Hub → registry heartbeat client (endpoint exists, nothing calls it periodically)
+- [x] Hub → registry heartbeat: hub learns devices + PSKs, applies config on version change
 - [ ] STT → rules → tier-1 LLM → TTS; wake word/VAD on the hub
 - [ ] Benchmark tier-1 model on Ollama: Spanish tool calling + `escalate` reliability
 - [x] Privacy boundary v1 (0021), music path (0022), memory design (0023)

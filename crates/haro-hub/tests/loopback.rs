@@ -23,7 +23,9 @@ fn config() -> Config {
             psk: hex::encode(PSK),
             name: "Cocina".to_owned(),
             room: "cocina".to_owned(),
+            pending: false,
         }],
+        registry: None,
     }
 }
 
