@@ -37,8 +37,8 @@ Build order for the first slice:
 1. **Folders** — `firmware/` (PlatformIO, `haro-device`), `hub/` (cargo, `haro-hub`),
    `registry/` (cargo, `haro-registry`). Workspace decision needed: three crates in one cargo
    workspace (`hub/` + `registry/` sharing a `protocol` crate for the JSON types) or two repos.
-2. **A `proto` crate** with serde types for §3/§5 and the §4 header (encode/decode + tests). Both
-   Rust binaries use it; the C++ side mirrors it by hand.
+2. ~~**A `proto` crate**~~ **done**: `haro-proto` has the §4 codec and §3/§5 serde types with
+   spec-exact tests. Next: the hub side of the handshake and a fake device.
 3. **Fake device → real hub**: a Rust (or Python) test client that does `challenge`/`auth`/`ready`
    and streams a WAV up; the hub logs frames and echoes them back. Validates the spec before any
    hardware.

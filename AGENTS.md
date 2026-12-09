@@ -20,7 +20,7 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 - [x] Architecture: ESP32-only devices (0017) + Rust hub (0018)
 - [x] Write `docs/protocol/device.md` (device ↔ hub): transport, handshake, audio, events, failure
 - [x] Repo created on GitHub (`SrAndromeda/haro-net`), cargo workspace + three crates (0032)
-- [ ] `haro-proto`: audio header codec + handshake/event types with tests
+- [x] `haro-proto`: audio frame codec + handshake/event types, 22 tests (protocol §3–§5)
 - [ ] Fake device (Rust) → real hub: handshake + WAV loopback
 - [ ] Registry slice: enrollment, device → hub lookup, hub heartbeat, admin panel
 - [ ] Firmware slice: WROOM streams mic to hub over Wi-Fi, plays audio sent back (reuse HARO I2S code)
