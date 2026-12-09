@@ -1,0 +1,17 @@
+# Copy to registry.toml (gitignored) and fill in real values.
+# Secrets: admin_key and each hub key. Generate with `openssl rand -hex 24`.
+
+listen = "127.0.0.1:8790"
+# Shared secret for the admin panel (0030 §4). 16+ chars.
+admin_key = "CHANGE-ME-admin-key-at-least-16-chars"
+# State file: devices, their PSKs and the mapping. Back this up.
+data = "registry.json"
+
+[[hubs]]
+# `hub-` + 6 hex chars, matching the hub's own config.
+id = "hub-dev"
+# What the device dials, so it must be reachable from the LAN.
+url = "ws://127.0.0.1:8787/device"
+# Per-hub key for the heartbeat (0030 §4).
+key = "CHANGE-ME-hub-key"
+name = "Hub de desarrollo"

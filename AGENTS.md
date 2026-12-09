@@ -22,7 +22,7 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 - [x] Repo created on GitHub (`SrAndromeda/haro-net`), cargo workspace + three crates (0032)
 - [x] `haro-proto`: audio frame codec + handshake/event types, 22 tests (protocol §3–§5)
 - [ ] Fake device (Rust) → real hub: handshake + WAV loopback
-- [ ] Registry slice: enrollment, device → hub lookup, hub heartbeat, admin panel
+- [x] Registry slice: enrollment, device → hub lookup, hub heartbeat, admin panel (0033)
 - [ ] Firmware slice: WROOM streams mic to hub over Wi-Fi, plays audio sent back (reuse HARO I2S code)
 - [ ] Hub slice: accept a device, echo/loopback audio, then STT → rules → TTS
 - [ ] Benchmark tier-1 model on Ollama: Spanish tool calling + `escalate` reliability
@@ -56,6 +56,7 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 | 0030 | Registry bootstrap = saved URL; registry owns hub config; axum + htmx panel; admin/hub keys | Accepted |
 | 0031 | Device ↔ hub auth: per-device PSK + HMAC challenge now, pinned-TLS `wss` later; no key pairs | Accepted |
 | 0032 | One repo: cargo workspace (`haro-proto`, `haro-hub`, `haro-registry`) + `firmware/` | Accepted |
+| 0033 | Registry: JSON state (atomic rewrite), panel with plain forms (no Askama/htmx yet) | Accepted |
 
 Superseded (kept for history): 0002, 0004, 0006, 0007, 0011, 0013, 0014, 0015, 0016.
 

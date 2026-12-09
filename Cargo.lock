@@ -276,7 +276,18 @@ name = "haro-registry"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "axum",
  "haro-proto",
+ "hex",
+ "hmac",
+ "http-body-util",
+ "rand",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "toml",
+ "tower",
  "tracing",
  "tracing-subscriber",
 ]
