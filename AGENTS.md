@@ -18,13 +18,14 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 - [x] Repo created, HARO archived (tag `haro-v1-final` in HARO-Project)
 - [x] Hardware inventory (`docs/hardware.md`)
 - [x] Architecture: ESP32-only devices (0017) + Rust hub (0018)
-- [ ] Write `docs/protocol/device.md` (device ↔ hub)
+- [x] Write `docs/protocol/device.md` (device ↔ hub): transport, handshake, audio, events, failure
+- [ ] Registry slice: enrollment, device → hub lookup, hub heartbeat, admin panel
 - [ ] Firmware slice: WROOM streams mic to hub over Wi-Fi, plays audio sent back (reuse HARO I2S code)
 - [ ] Hub slice: accept a device, echo/loopback audio, then STT → rules → TTS
 - [ ] Benchmark tier-1 model on Ollama: Spanish tool calling + `escalate` reliability
 - [x] Privacy boundary v1 (0021), music path (0022), memory design (0023)
-- [x] Remaining design questions settled (0024–0027); project named **haro-net**
-- [ ] Device ↔ hub protocol (`docs/protocol/device.md`): transport done (0028)
+- [x] Remaining design questions settled (0024–0027, 0030); project named **haro-net**
+- [x] Device ↔ hub protocol (`docs/protocol/device.md`) and device auth (0031)
 
 ## Decisions (full text in `docs/decisions/`)
 | # | Decision | Status |
@@ -49,14 +50,19 @@ Languages: **Rust** (hub), **C++** (ESP32 firmware).
 | 0027 | Deferred: Home Assistant (future tool), camera per device, personal vault | Accepted |
 | 0028 | Device ↔ hub transport: one WebSocket (binary audio, JSON events) | Accepted |
 | 0029 | Central registry maps device → hub; device caches its hub; grows into admin panel | Accepted |
+| 0030 | Registry bootstrap = saved URL; registry owns hub config; axum + htmx panel; admin/hub keys | Accepted |
+| 0031 | Device ↔ hub auth: per-device PSK + HMAC challenge now, pinned-TLS `wss` later; no key pairs | Accepted |
 
 Superseded (kept for history): 0002, 0004, 0006, 0007, 0011, 0013, 0014, 0015, 0016.
 
 ## Open questions
-1. **Device ↔ hub protocol**: in progress in `docs/protocol/device.md`. Transport (0028) and discovery (0029) settled; next: handshake.
-2. **Registry**: bootstrap (configured URL vs mDNS), whether it owns hub config, admin panel tech, auth (0029).
+1. **First slice scope**: loopback (mic → hub → same device) with a fake hub first, or firmware and hub
+   in parallel? Order agreed in `docs/RESUME.md`.
+2. **Registry storage**: SQLite vs an atomically rewritten JSON file (0030 leaves it to implementation).
 3. **Hub ↔ hub**: discovery and messages for cross-room features (0024). Not needed for v1.
 4. **Concurrent memory writes** from several hubs: locking strategy (0024).
+5. **PSK delivery on re-enrollment**: today deletion in the panel rotates it; decide if a
+   serial/USB re-provision path is needed when a device is offline or its NVS is wiped (0030).
 
 ## Conventions
 - One decision per file: `docs/decisions/NNNN-short-title.md` (Status, Context, Decision, Consequences).

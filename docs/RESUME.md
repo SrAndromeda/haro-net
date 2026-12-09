@@ -1,8 +1,8 @@
 # Resume here
 
-Checkpoint written **2026-12-03**, at the end of the first design session. No code yet;
-everything is in docs. Repo: `/Users/jorge/Documents/OwnProjects/haro-net` (local only, no remote).
-Git tag: `checkpoint-2026-12-03`.
+Checkpoint written **2026-12-09**, end of the second design session. Still no code; the protocol and
+registry are fully specified. Repo: `/Users/jorge/Documents/OwnProjects/haro-net` (local only, no
+remote).
 
 ## Where things stand
 
@@ -10,42 +10,48 @@ haro-net is a home assistant made of:
 ```
 ESP32 device (C++, Wi-Fi, USB power)  ──WebSocket──▶  its own hub (Rust)  ──▶ engines (Ollama, OpenRouter, Whisper, Piper…)
         │                                                 │                └─▶ Navidrome (external)
-        └── "where is my hub?" ──▶ REGISTRY (Rust) ◀── heartbeat            └─▶ memory vault (folder on the Mac)
+        └── "where is my hub?" ──▶ REGISTRY (Rust+htmx) ◀── heartbeat       └─▶ memory vault (folder on the Mac)
                                       └── admin panel
 ```
 
-Settled (see `AGENTS.md` table and `docs/decisions/`):
-- Devices: ESP32 alone, Wi-Fi, USB power. WROOM-32D prototype, ESP32-S3 later (0017).
-- Firmware in C++ (0012); hub and registry in Rust (0010).
-- One hub per device, runs anywhere (0018, 0024).
-- Tiered handling: rules → local LLM with `escalate` tool → strong LLM (0019).
-- Providers are config only; defaults Ollama (tier 1) and OpenRouter (tier 2) (0025).
-- Music: Navidrome external, hub streams PCM to the device (0020, 0022).
-- Memory vault: LLM-oriented atomic notes, hybrid search, consolidation (0023); path is a hub parameter (0026).
-- Privacy v1: memory vault open to all tiers; personal vault deferred (0021).
-- Deferred: Home Assistant (as a tool), camera per device, personal vault (0027).
-- Protocol: one WebSocket per device, binary audio + JSON events (0028).
-- Discovery: central registry maps device → hub; device caches its hub; grows into the admin panel (0029).
+Design is **closed for v1**:
+- Devices: ESP32 alone, Wi-Fi, USB power; WROOM-32D prototype, S3 later (0017); C++ firmware (0012).
+- Hub and registry in Rust (0010); one hub per device (0024); engines are config (0025).
+- Tiers: rules → local LLM with `escalate` → strong LLM (0019).
+- Music: Navidrome external, hub streams PCM (0020, 0022).
+- Memory vault: atomic typed notes, hybrid search, consolidation (0023); path is a hub parameter
+  (0026); open to all tiers in v1 (0021). Deferred: Home Assistant, camera, personal vault (0027).
+- Transport: one WebSocket, binary audio + JSON events, `ws://` on the LAN (0028).
+- Registry: one central service, device caches its hub; grows into the admin panel (0029).
+  Bootstrap = **saved URL, no mDNS**; **registry owns hub config**; panel = **axum + Askama + htmx**;
+  auth = admin key + per-hub key; enrollment = TOFU confirmed in the panel (0030).
+- Device auth: **per-device PSK, HMAC-SHA256 challenge-response**; `wss://` with a **pinned hub cert**
+  in v2; key pairs/mTLS rejected for now with the ESP32 cost table (0031).
+- **Protocol spec complete**: `docs/protocol/device.md` §1–§7 (handshake, 12-byte audio header,
+  event tables, close codes and backoff, half-duplex mic because the WROOM has no AEC).
 
 ## Pick up exactly here
 
-Four registry questions were asked and **not answered yet** (my suggestion in brackets):
-1. How the device finds the registry: saved URL, mDNS, or both? [both: saved URL, mDNS as fallback]
-2. Does the registry hold all hub configuration (hubs fetch and cache it), or do hubs keep their own files? [registry holds it]
-3. Admin panel tech: server-rendered from the Rust registry (axum + templates + htmx) or a separate TS app? [Rust + htmx]
-4. Security: admin key for the panel and hub registration; devices keyless in v1? [yes]
+Build order for the first slice:
 
-Then continue the protocol (`docs/protocol/device.md`), in this order:
-1. Handshake and device identity (§3)
-2. Audio frames: format per direction, header, pacing, buffering (§4)
-3. Events (JSON): buttons, listen state, LEDs, volume, stop/flush, timers, errors (§5)
-4. Failure and reconnection (§6)
+1. **Folders** — `firmware/` (PlatformIO, `haro-device`), `hub/` (cargo, `haro-hub`),
+   `registry/` (cargo, `haro-registry`). Workspace decision needed: three crates in one cargo
+   workspace (`hub/` + `registry/` sharing a `protocol` crate for the JSON types) or two repos.
+2. **A `proto` crate** with serde types for §3/§5 and the §4 header (encode/decode + tests). Both
+   Rust binaries use it; the C++ side mirrors it by hand.
+3. **Fake device → real hub**: a Rust (or Python) test client that does `challenge`/`auth`/`ready`
+   and streams a WAV up; the hub logs frames and echoes them back. Validates the spec before any
+   hardware.
+4. **Real hub → fake hub on the device side**: firmware connects, handshakes, sends mic frames,
+   prints what comes back down (I2S playback after that). Reuse HARO's I2S code from `HARO-Project`
+   tag `haro-v1-final`.
+5. Loopback end to end, then STT → rules → TTS.
 
-After the protocol: first build slice (WROOM streams mic to a minimal hub and plays back what it sends,
-reusing HARO's I2S code from `HARO-Project` tag `haro-v1-final`).
+Hardware needed first: WROOM-32D + INMP441 + MAX98357A + speaker, per `docs/hardware.md`.
 
 ## Not urgent, don't forget
 - HARO: tag `haro-v1-final` is local only. Never push HARO's local branch `devices/esp32-voice`
   (commit `8356c95` contains the Wi-Fi password).
 - Tier-2 provider: user exploring; OpenRouter is the default.
 - Benchmark a tier-1 model on Ollama (Spanish tool calling + `escalate`) before building the agent loop.
+- Registry holds the only copy of the mapping and the PSKs → back it up once it exists.

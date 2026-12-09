@@ -1,6 +1,6 @@
 # 0029: Central registry maps devices to hubs; grows into the admin panel
 
-- **Status:** Accepted (bootstrap and config ownership still open)
+- **Status:** Accepted (bootstrap, config ownership, panel tech and auth settled in 0030)
 - **Date:** 2026-12-03
 - **Amends:** 0024 (hub discovery via mDNS)
 
@@ -34,9 +34,8 @@ A **registry** service (Rust, like the hub; runs anywhere, the Mac today).
 3. Ask the registry for its hub → cache the answer → connect.
 4. Registry unreachable or no mapping → retry with backoff, LED shows "no hub".
 
-## Open
-- **How the device finds the registry (bootstrap):** registry URL in device config, or mDNS for the
-  registry only (`_haro-registry._tcp`), or both. See protocol doc §2.
+## Open (all four closed by 0030, kept for history)
+- ~~**How the device finds the registry (bootstrap):**~~ saved URL in NVS, no mDNS (0030).
 - **Does the registry also own hub configuration** (room, endpoints, vault path) pushed to hubs,
   or does each hub keep its own config file and only report status? The first gives one place for
   everything; the second keeps the registry simpler.
