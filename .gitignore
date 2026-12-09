@@ -17,3 +17,6 @@ hub.toml
 registry.toml
 registry.json
 registry.json.tmp
+
+# firmware secrets (Wi-Fi, PSK)
+firmware/haro-device/include/secrets.h
